@@ -1,4 +1,4 @@
-using Data_PrintFarm_Manager.Entities;
+﻿using Data_PrintFarm_Manager.Entities;
 using Microsoft.AspNetCore.Mvc;
 using PrintFarm_Manager.ViewModels.Printer;
 using PrintFarm_Manager_Core.Interfaces;
@@ -100,7 +100,26 @@ public class PrinterController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        await printerService.DeletePrinterAsync(id);
+        var deleted = await printerService.DeletePrinterAsync(id);
+
+        if (!deleted)
+        {
+            var printer = await printerService.GetPrinterByIdAsync(id);
+
+            if (printer == null)
+                return NotFound();
+
+            ModelState.AddModelError("",
+                "Принтерът не може да бъде изтрит, защото има свързани задания.");
+
+            return View("Delete", new PrinterDeleteViewModel
+            {
+                Id = printer.Id,
+                Name = printer.Name,
+                PrintJobsCount = printer.PrintJobs.Count
+            });
+        }
+
         return RedirectToAction(nameof(Index));
     }
 }

@@ -18,6 +18,6 @@ public class PrintJobConfiguration : IEntityTypeConfiguration<PrintJob>
         builder.HasOne(j => j.Printer)
             .WithMany(p => p.PrintJobs)
             .HasForeignKey(j => j.PrinterId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

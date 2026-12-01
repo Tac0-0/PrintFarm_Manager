@@ -54,7 +54,6 @@ public partial class AddFilamentsAndJobLinks : Migration
             table: "PrintJobFilaments",
             column: "FilamentId");
 
-        // Preserve old material names and the jobs that use them before dropping the legacy column.
         migrationBuilder.Sql(@"
 INSERT INTO [Filaments] ([Name], [Color])
 SELECT DISTINCT LTRIM(RTRIM([Material])), N''
@@ -80,7 +79,6 @@ INNER JOIN [Filaments] AS f ON f.[Name] = LTRIM(RTRIM(j.[Material]));
             nullable: false,
             defaultValue: "");
 
-        // The old format supports one material per job; use the first association on rollback.
         migrationBuilder.Sql(@"
 UPDATE j
 SET [Material] = COALESCE((

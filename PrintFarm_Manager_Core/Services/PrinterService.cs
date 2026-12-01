@@ -73,10 +73,16 @@ public class PrinterService : IPrinterService
     public async Task<bool> DeletePrinterAsync(int id)
     {
         var printer = await context.Printers.FindAsync(id);
-        if (printer == null) return false;
+
+        if (printer == null)
+            return false;
+
+        if (await context.PrintJobs.AnyAsync(j => j.PrinterId == id))
+            return false;
 
         context.Printers.Remove(printer);
         await context.SaveChangesAsync();
+
         return true;
     }
 }
