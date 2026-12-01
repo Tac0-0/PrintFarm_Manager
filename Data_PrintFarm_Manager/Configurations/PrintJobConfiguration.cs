@@ -15,6 +15,11 @@ public class PrintJobConfiguration : IEntityTypeConfiguration<PrintJob>
 
         builder.HasIndex(j => j.CreatedOn);
 
+        builder.HasOne(j => j.User)
+            .WithMany(u => u.PrintJobs)
+            .HasForeignKey(j => j.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(j => j.Printer)
             .WithMany(p => p.PrintJobs)
             .HasForeignKey(j => j.PrinterId)
