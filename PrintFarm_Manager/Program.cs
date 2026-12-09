@@ -1,4 +1,5 @@
 using Data_PrintFarm_Manager;
+using Data_PrintFarm_Manager.Configurations;
 using Data_PrintFarm_Manager.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -28,12 +29,28 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+    var userManager = services.GetRequiredService<UserManager<User>>();
+
+    await IdentitySeeder.SeedRolesAsync(roleManager);
+
+    var password = app.Configuration["Admin:Password"];
+    if (!string.IsNullOrWhiteSpace(password))
+        await IdentitySeeder.SeedAdminAsync(userManager, password);
+    else
+        app.Logger.LogWarning("Admin:Password is not configured. Administrator seeding skipped.");
+}
+
 // Optional local test account; credentials come from user secrets.
 if (app.Environment.IsDevelopment())
 {
     var username = app.Configuration["TestUser:Username"];
     var password = app.Configuration["TestUser:Password"];
-    if (!string.IsNullOrWhiteSpace(username) && !string.IsNullOrWhiteSpace(password))
+    if (!string.IsNullOrWhiteSpace(username) && !string.IsNullOrWhiteSpace(password)
+        && !string.Equals(username, "admin", StringComparison.OrdinalIgnoreCase))
     {
         using var scope = app.Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
