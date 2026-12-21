@@ -25,6 +25,7 @@ builder.Services.AddIdentity<User, IdentityRole<Guid>>()
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
 var app = builder.Build();
