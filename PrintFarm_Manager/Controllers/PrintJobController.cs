@@ -1,5 +1,6 @@
 using Data_PrintFarm_Manager.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PrintFarm_Manager.ViewModels.PrintJob;
 using PrintFarm_Manager_Core.Interfaces;
@@ -11,13 +12,16 @@ public class PrintJobController : Controller
     private readonly IPrintJobService printJobService;
     private readonly IPrinterService printerService;
     private readonly IFilamentService filamentService;
+    private readonly UserManager<User> userManager;
 
     public PrintJobController(
-        IPrintJobService printJobService, IPrinterService printerService, IFilamentService filamentService)
+        IPrintJobService printJobService, IPrinterService printerService, IFilamentService filamentService,
+        UserManager<User> userManager)
     {
         this.printJobService = printJobService;
         this.printerService = printerService;
         this.filamentService = filamentService;
+        this.userManager = userManager;
     }
 
     public async Task<IActionResult> Index()
@@ -67,7 +71,8 @@ public class PrintJobController : Controller
         await printJobService.AddPrintJobAsync(new PrintJob
         {
             Title = model.Title, EstimatedHours = model.EstimatedHours,
-            CreatedOn = DateTime.Now, PrinterId = model.PrinterId
+            CreatedOn = DateTime.Now, PrinterId = model.PrinterId,
+            UserId = (await userManager.GetUserAsync(User))?.Id
         }, model.FilamentIds);
 
         return RedirectToAction(nameof(Index));

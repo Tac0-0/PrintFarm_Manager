@@ -22,5 +22,8 @@ public class PrintJob
     public int PrinterId { get; set; }
     public Printer Printer { get; set; } = null!;
 
+    public Guid? UserId { get; set; }
+    public User? User { get; set; }
+
     public ICollection<PrintJobFilament> PrintJobFilaments { get; set; } = new List<PrintJobFilament>();
 }
